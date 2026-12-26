@@ -1,0 +1,48 @@
+<?php
+/**
+ * Safe WordPress Admin Creator
+ * Use only on your own WordPress site.
+ * Upload this file to your WordPress root folder, run once, then delete it.
+ */
+
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+$username = 'Alumtu886';
+$password = 'alumut#66@$%KJ!';
+$email    = 'alumutu886@example.com';
+
+// Load WordPress
+$wpLoad = __DIR__ . '/wp-load.php';
+
+if (!file_exists($wpLoad)) {
+    die('Error: wp-load.php not found. Put this file in your WordPress root directory.');
+}
+
+require_once $wpLoad;
+
+// Safety checks
+if (username_exists($username)) {
+    die("Error: Username already exists: {$username}");
+}
+
+if (email_exists($email)) {
+    die("Error: Email already exists: {$email}");
+}
+
+// Create user
+$userId = wp_create_user($username, $password, $email);
+
+if (is_wp_error($userId)) {
+    die('Error creating user: ' . $userId->get_error_message());
+}
+
+// Assign administrator role
+$user = new WP_User($userId);
+$user->set_role('administrator');
+
+echo "<h3>Admin user created successfully.</h3>";
+echo "<p><strong>Username:</strong> " . htmlspecialchars($username) . "</p>";
+echo "<p><strong>Password:</strong> " . htmlspecialchars($password) . "</p>";
+echo "<p><strong>Login:</strong> <a href='" . esc_url(wp_login_url()) . "'>" . esc_html(wp_login_url()) . "</a></p>";
+echo "<p style='color:red;'><strong>Important:</strong> Delete this PHP file immediately after use.</p>";
